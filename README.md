@@ -1,73 +1,59 @@
-# React + TypeScript + Vite
+# OWshop — маркетплейс товаров из-за рубежа
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Демо-пилот маркетплейса с тематическими витринами. Публичная версия: https://ynr363trvma76.ok.kimi.link
 
-Currently, two official plugins are available:
+## Витрины
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Маршрут | Описание |
+| --- | --- |
+| `/` | Главная маркетплейса OWshop (витрины, модель, сорсинг, трекинг) |
+| `/#/toys` | **OWTOYS** — коллекционные игрушки и арт-тои (чёрный + фиолетовый) |
+| `/#/popmart` | **Pop Mart** — бренд-витрина с 12 фигурками (красное оформление) |
 
-## React Compiler
+## Стек
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript + Vite 7
+- Tailwind CSS 3 (+ набор компонентов `src/components/ui`)
+- HashRouter (SPA, статический хостинг)
+- Двуязычие RU / 中文 — словари в `src/lib/i18n.tsx`, выбор языка хранится в `localStorage`
+- Корзина, заказы, заявки и избранное — локально в браузере (`src/lib/store.ts`)
 
-## Expanding the ESLint configuration
+## Запуск
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # дев-сервер с hot-reload
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Сборка
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build    # продакшен-сборка в dist/
 ```
+
+## Структура
+
+```
+src/
+  pages/         Marketplace.tsx, Toys.tsx, PopMart.tsx
+  components/    Header, Catalog, ProductCard, ProductModal, CartDrawer,
+                 RequestForm, TrackOrder, HowItWorks, TrustSection, Reveal
+  data/products.ts   # каталог товаров + правила цены «под ключ»
+  lib/i18n.tsx       # словари RU / ZH всего интерфейса
+  lib/store.ts       # корзина, заказы, заявки, избранное (localStorage)
+public/
+  products/      фото товаров (p1..p6 + ракурсы b/c, pm1..pm12)
+  media/         фоны и обложки
+```
+
+## Как добавить товар
+
+1. Положите фото в `public/products/` (квадрат, `.jpg`).
+2. Добавьте объект в `PRODUCTS` (OWTOYS) или `POPMART_PRODUCTS` (Pop Mart) в `src/data/products.ts`.
+3. Цена «под ключ» считается автоматически: товар + сбор 15% + доставка по весу + пошлина.
+
+Дополнительные ракурсы для галереи карточки: добавьте файлы `<фото>b.jpg` и `<фото>c.jpg` и id товара в `GALLERY_3` в `src/data/products.ts`.
+
+## Тексты и перевод
+
+Все строки интерфейса — в `src/lib/i18n.tsx` (объекты `RU` и `ZH` с одинаковой структурой). Названия и описания товаров — данные каталога, хранятся в `src/data/products.ts` на русском.
